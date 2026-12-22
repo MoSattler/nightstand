@@ -12,8 +12,8 @@ The box: 188 × 57 × 100 mm, 3D printed, with a Raspberry Pi inside.
 | [`lens.dxf`](lens.dxf) | the outline of the smoked lens for a laser cutter |
 | [`source/`](source) | the design itself, as text |
 
-The design is changed in [3D Builds](https://claude.ai/artifact/Y3HrN4w3PQLRxAd6LZ8ZeL). `source/` is a
-copy of its files, and the other files are exported from it: replace them all after a change.
+The design is changed in 3D Builds, Claude's CAD app. `source/` is a copy of its files, and the other
+files are exported from it: replace them all after a change.
 
 ## Parts
 

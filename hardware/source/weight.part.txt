@@ -1,0 +1,16 @@
+partdown 2
+part "Steel weight" {
+  material "1018 steel"
+  color "#8b8e94"
+  made by saw then grind
+  or made by machine
+  designation "Steel flat bar 60 x 40 mm, cut {length} mm long"
+  use case = part("case.part")
+  let length = 52
+
+  // It keeps the box in place when the knob is pushed, so it sits right behind the knob.
+  sketch plan on xy(case.floor_z) { block = rect(length, 60, center: [case.steel_x, 66.2]) }
+  block = extrude(plan, 40)
+  soft_edges = chamfer(edges(block), 0.8)
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

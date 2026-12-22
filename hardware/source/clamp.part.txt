@@ -1,0 +1,11 @@
+partdown 2
+part "Display screw" {
+  material "304 stainless"
+  color "#a9acb2"
+  bought
+  designation "M3 x 8 pan head screw for plastic, with a 9 mm washer"
+  // The wide washer reaches over the edge of the display and holds it.
+  sketch half on xz { half = polygon([[0, 3.4], [2, 3.4], [2.8, 2.6], [2.8, 0.8], [4.5, 0.8], [4.5, 0], [1.5, 0], [1.5, -7], [0, -7]]) }
+  screw = revolve(half, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

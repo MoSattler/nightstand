@@ -1,0 +1,11 @@
+partdown 2
+part "Board screw" {
+  material "304 stainless"
+  color "#a9acb2"
+  bought
+  designation "M2.5 x 6 pan head screw for plastic"
+  // The head stands off by the board's thickness.
+  sketch half on xz { half = polygon([[0, 3.2], [1.6, 3.2], [2.2, 2.7], [2.2, 1.6], [1.25, 1.6], [1.25, -4.4], [0, -4.4]]) }
+  screw = revolve(half, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

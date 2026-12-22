@@ -1,0 +1,26 @@
+partdown 2
+part "Rotary encoder" {
+  mass 6 g
+  color "#b9bcc2"
+  bought
+  designation "Bourns PEC11R-4215F-S0024 rotary encoder with push switch, with its M7 nut and washer"
+  use case = part("case.part")
+  let at_knob = [case.knob_x, case.knob_z]
+  let y0 = case.seat_y
+
+  // Sizes from the datasheet: body 13.4 x 12.5 x 6.5 mm, bushing M7 x 5 mm.
+  sketch box_plan on xz(-y0) { box = rect(13.4, 12.5, center: at_knob, corner: 0.5) }
+  box = extrude(box_plan, 6.5, down: true)
+  sketch bush_plan on xz(-y0) { bush = circle(d: 7, center: at_knob) - circle(d: 6.2, center: at_knob) }
+  bush = extrude(bush_plan, 5)
+  shaft_room = hole(box.front, at: at_knob, d: 6.2, depth: 1.5)
+  sketch washer_plan on xz(-y0 + 2) { washer = circle(d: 12, center: at_knob) - circle(d: 6.6, center: at_knob) }
+  washer = extrude(washer_plan, 0.5)
+  sketch nut_plan on xz(-y0 + 2.5) { nut = move(ngon(6, across: 10), by: at_knob) - circle(d: 6.6, center: at_knob) }
+  nut = extrude(nut_plan, 2)
+  // Three pins for turning, two for the switch.
+  sketch pins_plan on xz(-y0 - 6) { pins = repeat(rect(0.8, 0.6), at: [[case.knob_x - 2.5, case.knob_z - 5.5], [case.knob_x, case.knob_z - 5.5], [case.knob_x + 2.5, case.knob_z - 5.5], [case.knob_x - 2.5, case.knob_z + 5.5], [case.knob_x + 2.5, case.knob_z + 5.5]]) }
+  pins = extrude(pins_plan, 4.2, down: true)
+  color box "#2f6b45"
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

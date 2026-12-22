@@ -1,0 +1,39 @@
+partdown 2
+part "Sound board" {
+  mass 4 g
+  color "#3d2c78"
+  bought
+  designation "GY-PCM5102 sound board (PCM5102A), with a 3.5 mm line output"
+  use case = part("case.part")
+  // The board stands on its end. Its jack points out of the back, and its parts face the Raspberry Pi.
+  let x0 = case.line_x + 2.5
+  let low_z = case.ports_z - 5.25
+  let edge_y = case.back_y + 1.4
+
+  // Outline, pads and the jack's place are from two KiCad footprints of it, which agree to about 0.3 mm.
+  sketch board_plan on yz(x0) { board = rect(17, 31.6, center: [edge_y - 8.5, low_z + 15.8], corner: 1.5) }
+  board = extrude(board_plan, 1.6)
+  sketch pads_plan on board.left {
+    pads = repeat(circle(d: 1.7) - circle(d: 1), at: row(from: [8.5 - edge_y + 6.35, low_z + 30.105], to: [8.5 - edge_y - 6.35, low_z + 30.105], count: 6))
+    more_pads = repeat(circle(d: 1.7) - circle(d: 1), at: row(from: [8.5 - edge_y + 6.985, low_z + 3.435], to: [8.5 - edge_y + 6.985, low_z + 23.755], count: 9))
+  }
+  pads = extrude(pads_plan, 0.05)
+  // rough: the jack's height, 5 mm. Measure it before you print the back panel.
+  sketch jack_plan on yz(x0) { jack = rect(12.5, 6, center: [edge_y - 6.25, case.ports_z], corner: 0.3) }
+  jack = extrude(jack_plan, 5, down: true)
+  sketch nose_plan on jack.back { nose = circle(d: 4.8, center: [-case.line_x, case.ports_z]) }
+  nose = extrude(nose_plan, 1.5)
+  sketch plug_plan on nose.end { plug = circle(d: 3.6, center: [-case.line_x, case.ports_z]) }
+  plug_hole = cut(plug_plan, depth: 13)
+  sketch chips_plan on board.left { chips = rect(4.4, 6.5, center: [8.5 - edge_y, low_z + 19]) + rect(2.9, 1.6, center: [2.5 - edge_y, low_z + 27]) + rect(2.9, 1.6, center: [2.5 - edge_y, low_z + 23]) }
+  chips = extrude(chips_plan, 1.2)
+  sketch caps_plan on board.left { caps = rect(3.2, 1.6, center: [13 - edge_y, low_z + 14.5]) + rect(3.2, 1.6, center: [13 - edge_y, low_z + 11.5]) + rect(1.2, 2, center: [6 - edge_y, low_z + 13.5]) }
+  caps = extrude(caps_plan, 1.4)
+  color pads "#d8b45a"
+  color chips "#1a1b1d"
+  color caps "#b79a6a"
+  color jack "#1a1b1d"
+  color nose "#d8b45a"
+  color plug_hole "#1a1b1d"
+  frame home = place(origin: [0, case.back_y, case.mid_z], z: [0, 1, 0], x: [1, 0, 0])
+}

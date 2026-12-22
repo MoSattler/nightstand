@@ -1,0 +1,29 @@
+partdown 2
+part "Raspberry Pi Zero 2 W" {
+  mass 16 g
+  color "#1f7a4a"
+  bought
+  designation "Raspberry Pi Zero 2 W, with header"
+  use case = part("case.part")
+  let x0 = -45
+  let z0 = case.mid_z
+  let face_y = case.back_y - 6
+
+  // The board, 65 x 30 mm, stands against the back panel.
+  sketch board_plan on xz(-face_y) { board = rect(65, 30, center: [x0, z0], corner: 3) }
+  board = extrude(board_plan, 1.4)
+  holes = hole(board.front, at: grid(center: [x0, z0], count: [2, 2], step: [58, 23]), d: 2.7)
+  sketch chips_plan on xz(-(face_y - 1.4)) { chips = rect(14, 14, center: [x0 - 4, z0 - 1]) + rect(9, 9, center: [x0 + 13, z0 - 1]) }
+  chips = extrude(chips_plan, 1.4)
+  sketch header_plan on xz(-(face_y - 1.4)) { header = rect(50.8, 5, center: [x0, z0 + 11.5]) }
+  header = extrude(header_plan, 2.5)
+  sketch pins_plan on header.front { pins = repeat(rect(0.64, 0.64), at: grid(center: [x0, z0 + 11.5], count: [20, 2], step: [2.54, 2.54])) }
+  pins = extrude(pins_plan, 6)
+  sketch ports_plan on xz(-(face_y - 1.4)) { ports = rect(11, 7.5, center: [x0 - 20, z0 - 12]) + rect(7.6, 5.6, center: [x0 + 9, z0 - 12.8]) + rect(7.6, 5.6, center: [x0 + 21.6, z0 - 12.8]) }
+  ports = extrude(ports_plan, 2.8)
+  color chips "#1a1b1d"
+  color header "#1a1b1d"
+  color pins "#d8b45a"
+  color ports "#b9bcc2"
+  frame home = place(origin: [0, case.back_y, case.mid_z], z: [0, 1, 0], x: [1, 0, 0])
+}

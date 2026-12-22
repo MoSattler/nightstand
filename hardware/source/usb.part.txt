@@ -1,0 +1,23 @@
+partdown 2
+part "USB-C power socket" {
+  mass 6 g
+  color "#1a1b1d"
+  bought
+  designation "USB-C power socket on a small board, for a panel, 17 mm between its screws"
+  use case = part("case.part")
+  let z0 = case.ports_z
+  let x0 = case.usb_x
+  sketch flange_plan on xz(-case.depth) { flange = slot(from: [x0 - 8.5, z0], to: [x0 + 8.5, z0], width: 8) }
+  flange = extrude(flange_plan, 1.4, down: true)
+  sketch body_plan on xz(-(case.depth - 11)) { socket = rect(12.6, 7, center: [x0, z0], corner: 0.8) }
+  socket = extrude(body_plan, 11.1, down: true)
+  sketch board_plan on xz(-(case.depth - 25)) { board = rect(12, 1.6, center: [x0, z0]) }
+  board = extrude(board_plan, 15, down: true)
+  sketch mouth_plan on flange.back { mouth = slot(from: [2.8 - x0, z0], to: [-2.8 - x0, z0], width: 3.2) }
+  mouth = cut(mouth_plan, depth: 7)
+  sketch tongue_plan on xz(-(case.depth - 6)) { tongue = rect(6.4, 0.8, center: [x0, z0]) }
+  tongue = extrude(tongue_plan, 6.6, down: true)
+  color board "#1f7a4a"
+  color mouth "#8b8d93"
+  frame home = place(origin: [0, case.back_y, case.mid_z], z: [0, 1, 0], x: [1, 0, 0])
+}

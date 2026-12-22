@@ -1,0 +1,13 @@
+partdown 2
+part "Panel screw" {
+  material "304 stainless"
+  color "#6d7077"
+  bought
+  designation "M3 x 10 countersunk screw for plastic"
+  sketch half on xz { half = polygon([[0, 0], [3, 0], [1.5, -1.5], [1.5, -9.4], [0.8, -10], [0, -10]]) }
+  screw = revolve(half, axis: y)
+  sketch cross_plan on xy { cross = rect(3, 0.7) + rect(0.7, 3) }
+  cross = cut(cross_plan, depth: 1.2)
+  color cross "#2a2b2e"
+  frame head = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

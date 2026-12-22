@@ -1,0 +1,45 @@
+partdown 2
+part "Knob" {
+  material "PETG"
+  color "#c9cbd0"
+  // Prints on its face, in silver filament, with no supports. A smooth plate gives a smooth face.
+  made by print(walls: 4, infill: 100, layer: 0.16)
+  or made by machine, material "6061-T6"
+  use case = part("case.part")
+  param ridges: count = 48 in 24..72 "Ridges"
+  // It starts 1.2 mm in front of the case, which leaves room for the push.
+  let height = case.knob_out - 1.2
+  let r = case.knob_d / 2
+  // The shaft ends 1.6 mm behind the face.
+  let tip = height - 1.6
+
+  // A flat knob with a ridged grip. The ridges are wide enough for a 0.4 mm nozzle.
+  sketch grip_plan on xy {
+    disc = circle(r: r)
+    groove = polygon([[r - 0.55, 0], [r + 0.25, -0.6], [r + 0.25, 0.6]])
+    grip = disc - spin(groove, count: ridges)
+  }
+  grip = extrude(grip_plan, height)
+  // The bevel lets it print on its face, and catches the light.
+  sketch bevel_plan on xz { bevel = polygon([[r - 1.5, height + 0.1], [r + 1, height - 2.4], [r + 1, height + 0.1]]) }
+  bevel = cut(bevel_plan, axis: y)
+  // The line that shows how far it is turned.
+  sketch mark_plan on grip.top { mark = slot(from: [r * 0.5, 0], to: [r * 0.78, 0], width: 1) }
+  mark = cut(mark_plan, depth: 0.5)
+  // Hollow behind, so that the sleeve in the middle can spring.
+  sketch room_plan on grip.bottom { room = circle(d: 2 * r - 5) - circle(d: 10.4) }
+  room = cut(room_plan, depth: height - 2)
+  // The sleeve reaches into the cup in the case.
+  sketch sleeve_plan on xy { sleeve = circle(d: 10.4) }
+  sleeve = extrude(sleeve_plan, 1.6, down: true)
+  // The end of the sleeve grips the round part of the shaft, and the D behind it turns with the shaft.
+  bore = hole(sleeve.bottom, at: [0, 0], d: 5.85, depth: 2.5)
+  sketch d_plan on xy(tip + 0.1) { d_shape = circle(d: 6.2) - rect(2, 8, center: [-2.62, 0]) }
+  d_bore = cut(d_plan, depth: tip + 0.1 - 0.9)
+  // The slit lets the sleeve open a little when the shaft goes in.
+  sketch slit_plan on sleeve.bottom { slit = rect(1.2, 12) }
+  slit = cut(slit_plan, depth: height - 2 + 1.6)
+  color mark "#141416"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(grip.top, at: [0, 0])
+}

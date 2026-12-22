@@ -1,0 +1,16 @@
+partdown 2
+part "Encoder shaft" {
+  // The turning part of the encoder. It comes with it.
+  mass 2 g
+  color "#b9bcc2"
+  bought
+  designation ""
+  use knob = part("knob.part")
+  // From the PEC11R datasheet: 6 mm, 15 mm long from the seat, the last 7 mm flatted to 4.5 mm.
+  sketch rod_plan on xy(knob.tip) { rod = circle(d: 6) }
+  rod = extrude(rod_plan, 14.5, down: true)
+  rim = chamfer(edges(rod.top, rod.sides), 0.4)
+  sketch flat_plan on xy(knob.tip) { flat = rect(4, 8, center: [-3.5, 0]) }
+  flat = cut(flat_plan, depth: 7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

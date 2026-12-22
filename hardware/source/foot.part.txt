@@ -1,0 +1,12 @@
+partdown 2
+part "Silicone foot" {
+  material "Silicone" (density: 0.00115 g/mm3)
+  color "#17181a"
+  bought
+  designation "Stick-on soft silicone foot, 14 x 3 mm"
+  use case = part("case.part")
+  sketch plan on xy { disc = circle(d: 14) }
+  foot = extrude(plan, case.foot + 0.3, draft: 6 deg)
+  rim = fillet(edges(foot.end, foot.sides), 0.6)
+  frame glue = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

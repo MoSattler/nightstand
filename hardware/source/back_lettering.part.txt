@@ -1,0 +1,24 @@
+partdown 2
+part "Back lettering" {
+  // A decal, like the lettering on the front.
+  material "Decal film" (density: 0.0012 g/mm3)
+  color "#b9bac0"
+  made by "print on decal film" as "Waterslide decal"
+  use case = part("case.part")
+
+  frame outside = place(origin: [0, case.depth, case.ports_z - 9], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch words on outside {
+    c0 = text("S", height: 1.6, font: sans, at: [2.069, 0], align: center)
+    c1 = text("P", height: 1.6, font: sans, at: [3.960, 0], align: center)
+    c2 = text("E", height: 1.6, font: sans, at: [5.887, 0], align: center)
+    c3 = text("A", height: 1.6, font: sans, at: [7.946, 0], align: center)
+    c4 = text("K", height: 1.6, font: sans, at: [10.070, 0], align: center)
+    c5 = text("E", height: 1.6, font: sans, at: [12.070, 0], align: center)
+    c6 = text("R", height: 1.6, font: sans, at: [14.019, 0], align: center)
+    c7 = text("S", height: 1.6, font: sans, at: [15.931, 0], align: center)
+    c8 = text("5", height: 1.6, font: sans, at: [-9.900, 0], align: center)
+    c9 = text("V", height: 1.6, font: sans, at: [-8.150, 0], align: center)
+  }
+  letters = extrude(words, 0.05)
+  frame home = place(origin: [0, case.back_y, case.mid_z], z: [0, 1, 0], x: [1, 0, 0])
+}

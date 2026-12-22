@@ -1,0 +1,20 @@
+partdown 2
+part "Display module" {
+  mass 90 g
+  color "#3c4a48"
+  bought
+  designation "256 x 48 fluorescent display module, GP1294AI, SPI"
+  use case = part("case.part")
+
+  // rough: the outline of the glass and its board. Measure the real module.
+  sketch glass_plan on xz(-case.tube_y) { glass = rect(case.tube_w - 1, case.tube_h - 1, center: [case.win_x, case.win_z], corner: 0.8) }
+  glass = extrude(glass_plan, 7.6, down: true)
+  sketch board_plan on xz(-case.tube_y - 7.5) { board = rect(case.tube_w, case.tube_h, center: [case.win_x, case.win_z], corner: 0.8) }
+  board = extrude(board_plan, 2.6, down: true)
+  sketch parts_plan on xz(-case.tube_y - 10) { driver = rect(70, 14, center: [case.win_x, case.win_z + 4]) + rect(16, 5, center: [case.win_x + 48, case.win_z - 6]) }
+  electronics = extrude(parts_plan, 5, down: true)
+  color board.sides "#1d5c3a"
+  color board.end "#1d5c3a"
+  color electronics "#1a1b1d"
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

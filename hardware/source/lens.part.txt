@@ -1,0 +1,13 @@
+partdown 2
+part "Smoked lens" {
+  material "Acrylic"
+  color "#0a0e10"
+  made by laser
+  or made by saw then drill, material "Acrylic"
+  use case = part("case.part")
+
+  // Smoked acrylic hides the unlit tube, as on a real hi-fi. It is glued in from behind.
+  sketch plan on xz(-1) { lens = rect(case.win_w + 6, case.win_h + 5, center: [case.win_x, case.win_z], corner: 1.2) }
+  lens = extrude(plan, case.lens_t, down: true)
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

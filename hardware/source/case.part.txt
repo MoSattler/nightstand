@@ -1,0 +1,113 @@
+partdown 2
+part "Case" {
+  material "PETG"
+  color "#2b2c30"
+  // Stands on its front to print, so the front comes out flat. Only the knob's cup needs supports, and the knob hides it.
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  or made by machine, material "6061-T6"
+
+  param width: length = 188 in 186..230 "Width"
+  param height: length = 54 in 54..70 "Height without the feet"
+  param depth: length = 100 in 95..140 "Depth"
+  param wall: length = 2.4 in 2..4 "Wall thickness"
+  param front: length = 3 in 2.5..5 "Front thickness"
+  param foot: length = 3 in 2..8 "Height of the feet"
+  param lens_t: length = 3 in 1.5..4 "Lens thickness"
+  param win_w: length = 139 in 132..142 "Window width"
+  param win_h: length = 34 in 28..36 "Window height"
+  // rough: the display tube is sold as "about 150 x 40 mm". Measure the real one before printing.
+  param tube_w: length = 150 in 140..160 "Display tube width"
+  param tube_h: length = 40 in 36..45 "Display tube height"
+  param knob_d: length = 26 in 22..30 "Knob diameter"
+  param knob_out: length = 10 in 9..14 "How far the knob sticks out"
+
+  let top_z = foot + height
+  let mid_z = foot + height / 2
+  let inner_x = width / 2 - wall
+  let floor_z = foot + wall
+  let roof_z = top_z - wall
+  // The tube stands just inside the left wall. The window sits in its middle.
+  let win_x = -inner_x + 0.6 + tube_w / 2
+  let win_z = mid_z + 3
+  // The lens starts 1 mm behind the front. The tube follows it, 0.5 mm further back.
+  let tube_y = 1 + lens_t + 0.5
+  let knob_x = win_x + win_w / 2 + 19.5
+  let knob_z = mid_z + 1
+  // The encoder's shaft ends 15 mm in front of its seat, and the knob's face lies 1.6 mm before that.
+  let seat_y = 16.6 - knob_out
+  let boss_x = inner_x - 4
+  let steel_x = 51
+  // The sockets at the back, all at one height: the line output on the sound board, and USB-C.
+  let ports_z = mid_z - 11
+  let usb_x = 9
+  let line_x = -9
+  let back_y = depth - 3
+
+  // The box from the front, with its softly rounded corners.
+  sketch outline on xz { box = rect(width, height, center: [0, mid_z], corner: 2.6) }
+  body = extrude(outline, depth, down: true)
+  // Hollow and open at the back, where everything goes in.
+  hollow = shell(open: body.end, wall: wall, except: [[body.start, front]])
+  // A fine bevel that catches the light around the front.
+  front_bevel = chamfer(edges(body.start, body.sides), 0.7)
+
+  // The window for the display.
+  sketch window_plan on xz { window = rect(win_w, win_h, center: [win_x, win_z], corner: 1.4) }
+  window = cut(window_plan, depth: front + 1)
+  // The smoked lens drops in here from behind and ends 1 mm behind the front.
+  sketch lens_plan on xz(-1) { lens_seat = rect(win_w + 6.4, win_h + 5.4, center: [win_x, win_z], corner: 1.4) }
+  lens_seat = cut(lens_plan, depth: front)
+  // The bright line around the window.
+  window_bevel = chamfer(edges(body.start, window.walls), 0.4)
+  // why: the encoder sits back in this cup, which is what keeps the knob low. The knob hides the cup and the nut in it.
+  sketch cup_plan on xz { cup = circle(d: 22, center: [knob_x, knob_z]) }
+  cup = extrude(cup_plan, seat_y, down: true)
+  sketch cup_room_plan on xz { room = circle(d: 18, center: [knob_x, knob_z]) }
+  cup_room = cut(cup_room_plan, depth: seat_y - 2)
+  // The encoder is screwed in here.
+  sketch shaft_plan on xz { shaft = circle(d: 7.2, center: [knob_x, knob_z]) }
+  shaft_hole = cut(shaft_plan, depth: seat_y + 1)
+
+  // why: a push on the knob turned the lighter box away. This holds a steel block right behind the knob, 52 x 60 x 40 mm.
+  sketch block_rail_plan on xz(-40) {
+    left_rail = rect(3, 8.5, center: [steel_x - 27.8, floor_z + 3.75])
+    right_rail = rect(3, 8.5, center: [steel_x + 27.8, floor_z + 3.75])
+    roof_ribs = repeat(rect(3, 9.4, center: [steel_x, roof_z - 4.2]), at: [[-16, 0], [16, 0]])
+  }
+  steel_rails = extrude(block_rail_plan, 36, down: true)
+  // They start on a slope, so they print without supports.
+  sketch rail_slope_plan on yz(steel_x) { slope = polygon([[39, floor_z + 0.05], [40, floor_z + 0.05], [48.2, floor_z + 8.2], [39, floor_z + 8.2]]) + polygon([[39, roof_z - 0.05], [40, roof_z - 0.05], [49.2, roof_z - 9.2], [39, roof_z - 9.2]]) }
+  rail_slope = cut(rail_slope_plan, depth: 58.6, both: true)
+  // The block stops against this wedge.
+  sketch wedge_plan on yz(47) { wedge = polygon([[31, floor_z - 0.5], [31, floor_z], [36, floor_z + 5], [36, floor_z - 0.5]]) }
+  wedge = extrude(wedge_plan, 8, both: true)
+
+  // Posts beside the display tube. A screw with a wide washer on each holds the tube.
+  let clamp_z = win_z - tube_h / 2 - 3.05
+  let clamp_at = [[-60, clamp_z], [35, clamp_z], [win_x + tube_w / 2 + 3.05, win_z + 13]]
+  sketch post_plan on xz(-front) { posts = repeat(circle(d: 5.8), at: clamp_at) }
+  posts = extrude(post_plan, tube_y + 10.1 - front, down: true)
+  post_holes = hole(posts.back, at: [[60, clamp_z], [-35, clamp_z], [-(win_x + tube_w / 2 + 3.05), win_z + 13]], d: 2.6, depth: 9)
+
+  // Marks for the four stick-on feet.
+  foot_marks = hole(body.bottom, at: grid(center: [0, -depth / 2], count: [2, 2], step: [width - 38, depth - 28]), d: 14.4, depth: 0.3)
+
+  // Corner blocks for the back panel's screws. They grow out of the corners at a slope.
+  let block_at = [[boss_x, floor_z + 4], [boss_x, roof_z - 4], [-boss_x, floor_z + 4], [-boss_x, roof_z - 4]]
+  sketch root_plan on xz(-(back_y - 20)) { root = rect(1, 1, center: [boss_x + 4, floor_z]) }
+  sketch block_plan on xz(-(back_y - 10)) { block = rect(8.5, 8.5, center: [boss_x + 0.25, floor_z + 3.75]) }
+  block_root = loft([root_plan, block_plan])
+  block = extrude(block_plan, 10, down: true)
+  block_left = mirror(block_root + block, across: yz)
+  block_top = mirror(block_root + block + block_left, across: xy(mid_z))
+  sketch block_hole_plan on xz(-(back_y - 9)) { holes = repeat(circle(d: 2.6), at: block_at) }
+  block_holes = cut(block_hole_plan, depth: 10)
+
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame knob_axis = place(origin: [knob_x, -1.2, knob_z], z: [0, -1, 0], x: [0, 0, 1])
+  frame back_way = place(origin: [0, back_y, mid_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame clamp_seats = axis(post_holes, at: posts.back)
+  frame foot_seats = axis(foot_marks, at: foot_marks.floor)
+  frame print_bed = place(origin: [0, 0, mid_z], z: [0, -1, 0])
+}

@@ -1,0 +1,52 @@
+partdown 2
+part "Back panel" {
+  material "PETG"
+  color "#2b2c30"
+  // Prints flat on its outside, so the posts stand up.
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  use case = part("case.part")
+  param gap: length = 0.25 in 0.1..0.5 "Gap around the panel"
+  let mz = case.mid_z
+
+  // The panel sits inside the case, level with its back edge.
+  sketch plan on xz(-case.back_y) { panel = rect(case.width - 2 * case.wall - 2 * gap, case.height - 2 * case.wall - 2 * gap, center: [0, mz], corner: 0.6) }
+  panel = extrude(plan, 3, down: true)
+  corner_screws = hole(panel.back, at: [[case.boss_x, case.floor_z + 4], [case.boss_x, case.roof_z - 4], [-case.boss_x, case.floor_z + 4], [-case.boss_x, case.roof_z - 4]], d: 3.4, countersink_d: 6.4)
+  // Air for the electronics.
+  sketch vents_plan on panel.back { vents = repeat(slot(from: [0, mz - 4], to: [0, mz + 14], width: 2.4), at: row(from: [-19, 0], to: [-4, 0], count: 4)) }
+  vents = cut(vents_plan)
+  // The power socket.
+  // rough: for a common screw-in USB-C socket. Match it to the one you buy.
+  sketch usb_plan on xz(-case.back_y) { usb = rect(13, 7.4, center: [case.usb_x, case.ports_z], corner: 1) }
+  usb = cut(usb_plan)
+  usb_screws = hole(panel.back, at: [[8.5 - case.usb_x, case.ports_z], [-8.5 - case.usb_x, case.ports_z]], d: 2.6)
+  // The hole for the plug of the speakers' cable.
+  sketch line_plan on xz(-case.back_y) { line_out = circle(d: 5.6, center: [case.line_x, case.ports_z]) }
+  line_out = cut(line_plan)
+  // The panel is thinner behind the sound board, so that a plug goes all the way in.
+  let edge_y = case.back_y + 1.4
+  let pcb_x = case.line_x + 2.5
+  let low_z = case.ports_z - 5.25
+  let high_z = low_z + 31.6
+  sketch thin_plan on xz(-case.back_y + 1) { thin = rect(6.9, 32, center: [case.line_x + 0.85, (low_z + high_z) / 2]) }
+  thin = cut(thin_plan, depth: 2.4)
+  // Two rails for the sound board, which stands on its end. A screw with a wide washer keeps it in.
+  sketch rails_plan on xz(-edge_y) {
+    low_rail = rect(8, 9, center: [pcb_x + 1.2, low_z - 2.4]) - rect(1.8, 3, center: [pcb_x + 0.8, low_z + 1.4])
+    high_rail = rect(6.6, 3.4, center: [pcb_x + 0.8, high_z + 1.15]) - rect(1.8, 2, center: [pcb_x + 0.8, high_z - 0.9])
+    rails = low_rail + high_rail
+  }
+  rails = extrude(rails_plan, 17)
+  line_screw = hole(rails.front, at: [pcb_x + 1.3, low_z - 3.15], d: 2.6, depth: 9)
+  // Posts for the Raspberry Pi.
+  let post_at = [[-74, mz - 11.5], [-16, mz - 11.5], [-74, mz + 11.5], [-16, mz + 11.5]]
+  sketch posts_plan on panel.front { posts = repeat(circle(d: 5.6), at: post_at) }
+  posts = extrude(posts_plan, 6)
+  post_holes = hole(posts.front, at: post_at, d: 2.1, depth: 7)
+  frame home = place(origin: [0, case.back_y, mz], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(panel.back, at: [0, mz])
+  frame line_seat = axis(line_screw, at: rails.front)
+  frame screw_seats = axis(corner_screws, at: panel.back)
+  frame board_seats = axis(post_holes, at: posts.front)
+}
